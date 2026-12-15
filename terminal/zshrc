@@ -156,7 +156,7 @@ if (( $+commands[eza] )); then
   alias lta='eza --tree --level=2 --icons=auto --group-directories-first --all'
 else
   alias l='ls -lah'
-  alias ll='ls -lh'
+  alias ll='ls -ltrh'
   alias la='ls -lah'
 fi
 

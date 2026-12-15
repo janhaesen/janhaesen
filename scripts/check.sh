@@ -32,18 +32,6 @@ for f in "${required_files[@]}"; do
 done
 pass "Required files present"
 
-# 1b) Ensure package starter assets exist
-package_required_files=(
-  "$ROOT_DIR/packages/container-env/pyproject.toml"
-  "$ROOT_DIR/packages/container-env/README.md"
-  "$ROOT_DIR/packages/container-env/docs/TEMPLATE.md"
-)
-
-for f in "${package_required_files[@]}"; do
-  [[ -f "$f" ]] || fail "Missing package file: $f"
-done
-pass "Package assets present"
-
 # 2) Check shell scripts have valid syntax
 shell_files=(
   "$ROOT_DIR/scripts/check.sh"
@@ -70,35 +58,10 @@ for s in "${shell_files[@]}"; do
 done
 pass "Executable permissions"
 
-# 4) Validate Python packages under packages/
-while IFS= read -r -d '' pyproject; do
-  package_dir="$(dirname "$pyproject")"
-  package_name="$(basename "$package_dir")"
-
-  if [[ -d "$package_dir/src" ]]; then
-    if ! PYTHONPYCACHEPREFIX="${ROOT_DIR}/.pycache" python3 -m compileall -q "$package_dir/src" "$package_dir/tests"; then
-      fail "Python sources failed to compile for package: $package_name"
-    fi
-  fi
-
-  if [[ -d "$package_dir/tests" ]]; then
-    if ! PYTHONPATH="$package_dir/src" python3 -m unittest discover -s "$package_dir/tests" -t "$package_dir"; then
-      fail "Python unit tests failed for package: $package_name"
-    fi
-  fi
-done < <(find "$ROOT_DIR/packages" -mindepth 2 -maxdepth 2 -name "pyproject.toml" -type f -print0)
-pass "Package Python validation"
-
-# Test terminal setup in an isolated temporary home directory.
+# 4) Test terminal setup in an isolated temporary home directory.
 "$ROOT_DIR/terminal/tests/install.sh" || fail "Terminal setup tests failed"
 "$ROOT_DIR/terminal/tests/coaching.sh" || fail "Codex coaching tests failed"
 pass "Terminal setup"
-
-# 4b) Smoke test the package entry point without installing it.
-if ! PYTHONPATH="$ROOT_DIR/packages/container-env/src" python3 -m container_env --help >/dev/null; then
-  fail "Container environment CLI failed"
-fi
-pass "Container environment CLI"
 
 # 5) Ensure no trailing whitespace in markdown files
 while IFS= read -r -d '' md; do

@@ -9,8 +9,8 @@ This repository is a personal engineering toolkit with reusable standards, templ
 ## Structure
 
 - Root-level files and scripts are for **shared repository governance**.
-- Reusable implementations should live under **`packages/`** as self-contained units with their own source, tests, examples, docs, and packaging metadata.
-- Not every package is expected to be used at the same time; isolation is preferred over flattening everything into the repository root.
+- **`terminal/`** contains portable shell and editor configuration, its installer, and installation tests.
+- **`docs/`** contains repository documentation and reusable workflow examples for other repositories.
 
 ## Repository Assets
 
@@ -37,15 +37,15 @@ This repository is a personal engineering toolkit with reusable standards, templ
 | [`terminal/tests/coaching.sh`](../terminal/tests/coaching.sh) | Tests personal setup in a temporary home and verifies that project instructions stay unchanged. |
 | [`.github/workflows/repo-hygiene.yml`](../.github/workflows/repo-hygiene.yml) | CI safety net that executes `scripts/check.sh` on PRs and pushes to `main`. |
 
-## Packages
+## Reusable Workflow Examples
 
-| Package | Description |
+These are reference files, not active workflows in this repository. Copy them into a target repository's `.github/workflows/` directory and adapt its versioning and checks.
+
+| File | Description |
 |---------|-------------|
-| [`packages/container-env/`](../packages/container-env/) | Self-contained Python package that abstracts Docker and Colima environment setup, local registry management, and deployment handoff. |
-| [`packages/container-env/docs/`](../packages/container-env/docs/) | Package-local template, architecture, and usage documentation. |
-| [`packages/container-env/tests/`](../packages/container-env/tests/) | Standard-library unit tests for runtime selection, build orchestration, and registry endpoint behavior. |
-| [`packages/container-env/examples/`](../packages/container-env/examples/) | Compose and Kubernetes examples that use package-generated image references. |
-| [`packages/container-env/src/container_env/cli.py`](../packages/container-env/src/container_env/cli.py) | Thin CLI wrapper that exposes doctor and build commands on top of the package facade. |
+| [`docs/release-pr.yml`](./release-pr.yml) | Run checks, create a versioned release branch, and open a release PR. |
+| [`docs/release-tag.yml`](./release-tag.yml) | Tag a merged release PR and create a GitHub Release. |
+| [`docs/release-workflow-pattern.yml`](./release-workflow-pattern.yml) | Combined release PR, merge, tag, and publication reference pattern. |
 
 ## Quick Start
 
@@ -56,7 +56,7 @@ This repository is a personal engineering toolkit with reusable standards, templ
 This command:
 
 1. Installs all hooks from `scripts/hooks/`.
-2. Runs `scripts/check.sh` to validate shell hygiene plus any package-local Python syntax and tests under `packages/`.
+2. Runs `scripts/check.sh` to validate shell syntax, executable permissions, terminal installation, Markdown whitespace, and commit hooks.
 
 ## Daily Workflow
 
@@ -64,14 +64,14 @@ This command:
 # optional after first clone
 ./scripts/install-hooks.sh
 
-# run the Python package without installing it
-PYTHONPATH=packages/container-env/src python3 -m container_env doctor
+# check the installed terminal configuration
+./terminal/doctor.sh
 
 # before opening a PR
 ./scripts/check.sh
 
-# run the container-env package tests directly
-PYTHONPATH=packages/container-env/src python3 -m unittest discover -s packages/container-env/tests -t packages/container-env
+# run terminal installation tests directly
+./terminal/tests/install.sh
 ```
 
 ## Commit Policy
@@ -113,6 +113,4 @@ feat!: redesign public API
 - Profile README: [`README.md`](../README.md)
 - Contribution guide: [`CONTRIBUTING.md`](../CONTRIBUTING.md)
 - Engineering checklist: [`ENGINEERING_CHANGE_CHECKLIST.md`](../ENGINEERING_CHANGE_CHECKLIST.md)
-- Container environment template notes: [`packages/container-env/docs/TEMPLATE.md`](../packages/container-env/docs/TEMPLATE.md)
-- Container environment architecture: [`packages/container-env/docs/architecture/container-env.md`](../packages/container-env/docs/architecture/container-env.md)
-- Container environment usage: [`packages/container-env/docs/usage/container-env.md`](../packages/container-env/docs/usage/container-env.md)
+- Terminal setup: [`terminal/README.md`](../terminal/README.md)

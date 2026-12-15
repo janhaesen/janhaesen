@@ -3,5 +3,6 @@ gui:
   showRandomTip: false
   showCommandLog: false
 git:
-  paging:
-    colorArg: always
+  diffRenderers:
+    - colorArg: always
+      type: rawGit

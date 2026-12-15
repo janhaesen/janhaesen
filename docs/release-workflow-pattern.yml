@@ -1,0 +1,121 @@
+### Reference pattern – copy this into .github/workflows/release.yml in the target repo
+### and adapt the version-bump step to your toolchain.
+
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Semantic version to release (e.g. 1.2.3)"
+        required: true
+
+permissions:
+  contents: write        # push branch + tag + create GitHub Release
+  pull-requests: write   # open the release PR
+
+jobs:
+  # ── 1. Run the same quality gate that branch protection requires ─────────────
+  quality-gates:
+    name: quality-gates          # ← MUST match the required status-check name
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run checks
+        run: |
+          chmod +x scripts/check.sh
+          ./scripts/check.sh
+
+  # ── 2. Open a release PR so the branch-protection PR requirement is met ──────
+  open-release-pr:
+    name: Open release PR
+    needs: quality-gates
+    runs-on: ubuntu-latest
+    outputs:
+      pr_number: ${{ steps.open-pr.outputs.pr_number }}
+      branch:    ${{ steps.branch.outputs.name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create release branch
+        id: branch
+        run: |
+          BRANCH="release/v${{ github.event.inputs.version }}"
+          git checkout -b "$BRANCH"
+          echo "name=$BRANCH" >> "$GITHUB_OUTPUT"
+
+      # ── Adapt this step to your project (npm version, sed, poetry, etc.) ──
+      - name: Bump version
+        run: |
+          echo "${{ github.event.inputs.version }}" > VERSION
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add VERSION
+          git commit -m "chore(release): bump version to ${{ github.event.inputs.version }}"
+          git push origin "${{ steps.branch.outputs.name }}"
+
+      - name: Open pull request
+        id: open-pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PR_URL=$(gh pr create \
+            --base main \
+            --head "${{ steps.branch.outputs.name }}" \
+            --title "chore(release): v${{ github.event.inputs.version }}" \
+            --body "Automated release PR for v${{ github.event.inputs.version }}." \
+            --label "release")
+          PR_NUMBER=$(echo "$PR_URL" | grep -oE '[0-9]+$')
+          echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+
+  # ── 3. Auto-merge once quality-gates (re-run by the PR) passes ──────────────
+  merge-and-tag:
+    name: Merge & tag
+    needs: open-release-pr
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Enable auto-merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr merge "${{ needs.open-release-pr.outputs.pr_number }}" \
+            --squash \
+            --auto \
+            --delete-branch
+
+      - name: Wait for PR to merge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for i in $(seq 1 30); do
+            STATE=$(gh pr view "${{ needs.open-release-pr.outputs.pr_number }}" --json state -q '.state')
+            if [[ "$STATE" == "MERGED" ]]; then
+              echo "PR merged."
+              exit 0
+            fi
+            echo "Waiting for merge... ($i/30)"
+            sleep 10
+          done
+          echo "Timed out waiting for PR to merge."
+          exit 1
+
+      - name: Pull latest main & create tag
+        run: |
+          git pull origin main
+          git tag "v${{ github.event.inputs.version }}"
+          git push origin "v${{ github.event.inputs.version }}"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "v${{ github.event.inputs.version }}" \
+            --title "v${{ github.event.inputs.version }}" \
+            --generate-notes
