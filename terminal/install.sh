@@ -55,4 +55,12 @@ install_link "$ROOT_DIR/zprofile" "$HOME/.zprofile" zprofile
 install_link "$ROOT_DIR/zshrc" "$HOME/.zshrc" zshrc
 install_link "$ROOT_DIR/config/starship.toml" "$CONFIG_DIR/starship.toml" starship.toml
 install_link "$ROOT_DIR/config/lazygit/config.yml" "$CONFIG_DIR/lazygit/config.yml" lazygit.yml
+install_link "$ROOT_DIR/vim/shared.vim" "$HOME/.vim/shared.vim" vim-shared.vim
+install_link "$ROOT_DIR/vim/vimrc" "$HOME/.vimrc" vimrc
+install_link "$ROOT_DIR/vim/ideavimrc" "$HOME/.ideavimrc" ideavimrc
+if [[ "$(uname -s)" == Darwin ]]; then
+  install_link "$ROOT_DIR/config/iterm2/server-profiles.json" \
+    "$HOME/Library/Application Support/iTerm2/DynamicProfiles/janhaesen-servers.json" \
+    iterm2-servers.json
+fi
 printf 'Done. Start a new login shell to load the configuration.\n'

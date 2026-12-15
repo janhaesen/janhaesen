@@ -1,0 +1,64 @@
+{
+  "Profiles": [
+    {
+      "Name": "SSH - Remote",
+      "Guid": "78D1CC28-818D-4F03-9544-CE4E76C148E4",
+      "Tags": ["Servers"],
+      "Bound Hosts": ["&*ssh *"],
+      "Badge Text": "SSH",
+      "Background Color": {
+        "Red Component": 0.071,
+        "Green Component": 0.118,
+        "Blue Component": 0.208,
+        "Color Space": "sRGB"
+      },
+      "Background Color (Dark)": {
+        "Red Component": 0.071,
+        "Green Component": 0.118,
+        "Blue Component": 0.208,
+        "Color Space": "sRGB"
+      },
+      "Background Color (Light)": {
+        "Red Component": 0.071,
+        "Green Component": 0.118,
+        "Blue Component": 0.208,
+        "Color Space": "sRGB"
+      },
+      "Use Tab Color": true,
+      "Use Tab Color (Dark)": true,
+      "Use Tab Color (Light)": true,
+      "Tab Color": {
+        "Red Component": 0.263,
+        "Green Component": 0.549,
+        "Blue Component": 0.894,
+        "Color Space": "sRGB"
+      },
+      "Tab Color (Dark)": {
+        "Red Component": 0.263,
+        "Green Component": 0.549,
+        "Blue Component": 0.894,
+        "Color Space": "sRGB"
+      },
+      "Tab Color (Light)": {
+        "Red Component": 0.263,
+        "Green Component": 0.549,
+        "Blue Component": 0.894,
+        "Color Space": "sRGB"
+      }
+    },
+    {
+      "Name": "Local - Git",
+      "Guid": "F69149F5-16A7-4FBC-AE34-DB5C0AD2EE09",
+      "Tags": ["Servers"],
+      "Bound Hosts": [
+        "*&git *",
+        "*&*/git *",
+        "*&*git-upload-pack*",
+        "*&*git-receive-pack*",
+        "*&*git-upload-archive*",
+        "*&*git-lfs-*"
+      ],
+      "Badge Text": ""
+    }
+  ]
+}

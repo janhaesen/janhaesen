@@ -51,3 +51,9 @@ CONFIGURATION AND HELP
   <command> --help      Show help for a specific program.
   man <command>         Open the manual if one is available.
   README: terminal/README.md in the repository.
+
+ITERM SERVER COLOURS (iTerm 3.6+)
+  ssh any-server   Blue background and SSH badge for every destination.
+  git fetch/push   Default appearance, including standard SSH transports.
+  exit              Return to the original local profile.
+  Rules and colours: terminal/config/iterm2/server-profiles.json

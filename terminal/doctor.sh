@@ -16,8 +16,21 @@ check_link "$HOME/.zprofile" "$ROOT_DIR/zprofile"
 check_link "$HOME/.zshrc" "$ROOT_DIR/zshrc"
 check_link "$CONFIG_DIR/starship.toml" "$ROOT_DIR/config/starship.toml"
 check_link "$CONFIG_DIR/lazygit/config.yml" "$ROOT_DIR/config/lazygit/config.yml"
+check_link "$HOME/.vim/shared.vim" "$ROOT_DIR/vim/shared.vim"
+check_link "$HOME/.vimrc" "$ROOT_DIR/vim/vimrc"
+check_link "$HOME/.ideavimrc" "$ROOT_DIR/vim/ideavimrc"
+if [[ "$(uname -s)" == Darwin ]]; then
+  iterm_profiles="$HOME/Library/Application Support/iTerm2/DynamicProfiles/janhaesen-servers.json"
+  check_link "$iterm_profiles" "$ROOT_DIR/config/iterm2/server-profiles.json"
+  if plutil -convert xml1 -o /dev/null "$iterm_profiles" >/dev/null 2>&1; then
+    printf '[OK] iTerm server profiles are valid\n'
+  else
+    printf '[FAIL] Invalid iTerm server profiles\n'
+    errors=$((errors + 1))
+  fi
+fi
 
-for tool in zsh starship fzf fd eza bat rg zoxide direnv lazygit lazydocker k9s yazi btop pdftoppm; do
+for tool in vim zsh starship fzf fd eza bat rg zoxide direnv lazygit lazydocker k9s yazi btop pdftoppm; do
   if command -v "$tool" >/dev/null 2>&1; then
     printf '[OK] %s: %s\n' "$tool" "$(command -v "$tool")"
   else

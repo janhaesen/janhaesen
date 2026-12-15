@@ -1,0 +1,34 @@
+" IdeaVim: use the same editing behavior as terminal Vim.
+source ~/.vim/shared.vim
+
+" Let the IDE handle language indentation, refactoring, and smart joins.
+set ideajoin
+set idearefactormode=select
+
+" Resolve these conflicts explicitly; keep Cmd-based IDE shortcuts available.
+sethandler <C-D> a:vim
+sethandler <C-U> a:vim
+sethandler <C-F> a:vim
+sethandler <C-B> a:vim
+sethandler <C-L> a:vim
+sethandler <C-R> a:vim
+sethandler <C-O> a:vim
+sethandler <C-I> n-v:vim i:ide
+sethandler <C-W> a:vim
+
+" <Action> mappings require nmap, rather than nnoremap, in IdeaVim.
+nmap <leader>f <Action>(GotoFile)
+nmap <leader>b <Action>(Switcher)
+nmap <leader>/ <Action>(FindInPath)
+nmap <leader>r <Action>(RenameElement)
+nmap <leader>= <Action>(ReformatCode)
+nmap gd <Action>(GotoDeclaration)
+nmap gr <Action>(FindUsages)
+nmap gi <Action>(GotoImplementation)
+nmap K <Action>(QuickJavaDoc)
+nmap ]d <Action>(GotoNextError)
+nmap [d <Action>(GotoPreviousError)
+
+if filereadable(expand('~/.ideavimrc.local'))
+  source ~/.ideavimrc.local
+endif

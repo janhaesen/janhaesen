@@ -432,6 +432,16 @@ fi
 
 
 # ------------------------------------------------------------
+# SDKMAN!
+# ------------------------------------------------------------
+
+export SDKMAN_DIR="${SDKMAN_DIR:-$HOME/.sdkman}"
+if [[ -r "$SDKMAN_DIR/bin/sdkman-init.sh" ]]; then
+  source "$SDKMAN_DIR/bin/sdkman-init.sh"
+fi
+
+
+# ------------------------------------------------------------
 # Zsh plugins
 # ------------------------------------------------------------
 
@@ -456,14 +466,27 @@ fi
 
 
 # ------------------------------------------------------------
-# Syntax highlighting
-#
-# Keep this LAST. zsh-syntax-highlighting should be sourced
-# after widgets/plugins have been configured.
+# Local overrides and iTerm integration
 # ------------------------------------------------------------
 
 [[ -r "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
 
+# iTerm's bundled shell integration supports automatic server profile switching.
+# Its own guard also prevents duplicate hooks when iTerm loads it automatically.
+if [[ "$TERM_PROGRAM" == iTerm.app && -z "${ITERM_SHELL_INTEGRATION_INSTALLED:-}" ]]; then
+  for iterm_integration_file in \
+    "$HOME/.iterm2_shell_integration.zsh" \
+    /Applications/iTerm.app/Contents/Resources/iterm2_shell_integration.zsh \
+    "$HOME/Applications/iTerm.app/Contents/Resources/iterm2_shell_integration.zsh"; do
+    if [[ -r "$iterm_integration_file" ]]; then
+      source "$iterm_integration_file"
+      break
+    fi
+  done
+  unset iterm_integration_file
+fi
+
+# Keep syntax highlighting last, after widgets and plugins are configured.
 if [[ -n "$ZSH_SYNTAX_HIGHLIGHTING" && -r "$ZSH_SYNTAX_HIGHLIGHTING" ]]; then
   source "$ZSH_SYNTAX_HIGHLIGHTING"
 fi
