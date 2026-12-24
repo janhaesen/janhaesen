@@ -59,7 +59,11 @@ install_key_repeat() {
   local domain="$1" key="$2" type="$3" target="$4" current="$5"
   ensure_backup_dir
   printf '%s %s %s\n' "$domain" "$key" "$current" >> "$BACKUP_DIR/macos-key-repeat.txt"
-  defaults write "$domain" "$key" "$type" "$target"
+  if [[ "$target" == unset ]]; then
+    defaults delete "$domain" "$key"
+  else
+    defaults write "$domain" "$key" "$type" "$target"
+  fi
   printf 'Configured: %s %s = %s\n' "$domain" "$key" "$target"
 }
 

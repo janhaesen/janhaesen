@@ -83,28 +83,42 @@ fi
 export HOME="$TEST_DIR/mac"
 export XDG_CONFIG_HOME="$HOME/.config"
 mkdir "$HOME"
+echo 1 > "$HOME/defaults.-g.ApplePressAndHoldEnabled"
 echo 1 > "$HOME/defaults.com.jetbrains.intellij.ApplePressAndHoldEnabled"
 echo 0 > "$HOME/defaults.com.example.editor.ApplePressAndHoldEnabled"
 echo 5 > "$HOME/defaults.-g.KeyRepeat"
 echo 15 > "$HOME/defaults.-g.InitialKeyRepeat"
 "$ROOT_DIR/install.sh" >/dev/null
-[[ "$(defaults read -g ApplePressAndHoldEnabled)" == 1 ]]
+[[ ! -e "$HOME/defaults.-g.ApplePressAndHoldEnabled" ]]
 [[ "$(defaults read com.googlecode.iterm2 ApplePressAndHoldEnabled)" == 0 ]]
 [[ "$(defaults read com.jetbrains.intellij ApplePressAndHoldEnabled)" == 0 ]]
 [[ "$(defaults read com.example.editor ApplePressAndHoldEnabled)" == 0 ]]
 [[ "$(defaults read -g KeyRepeat)" == 2 ]]
 [[ "$(defaults read -g InitialKeyRepeat)" == 15 ]]
 backup=("$HOME"/.terminal-setup-backups/backup.*/macos-key-repeat.txt)
-grep -Fxq -- '-g ApplePressAndHoldEnabled unset' "${backup[0]}"
+grep -Fxq -- '-g ApplePressAndHoldEnabled 1' "${backup[0]}"
 grep -Fxq 'com.googlecode.iterm2 ApplePressAndHoldEnabled unset' "${backup[0]}"
 grep -Fxq 'com.jetbrains.intellij ApplePressAndHoldEnabled 1' "${backup[0]}"
 grep -Fxq -- '-g KeyRepeat 5' "${backup[0]}"
-cp "$HOME/defaults.log" "$TEST_DIR/first-install.log"
+cp "$HOME/defaults.log" "$TEST_DIR/expected-defaults.log"
 "$ROOT_DIR/install.sh" >/dev/null
 "$ROOT_DIR/doctor.sh" >/dev/null
-cmp "$HOME/defaults.log" "$TEST_DIR/first-install.log"
+cmp "$HOME/defaults.log" "$TEST_DIR/expected-defaults.log"
 
-# Detect the old global setting and a conflicting iTerm override without writing.
+# Both old installers wrote a global override. Neither should survive a reinstall.
+echo 1 > "$HOME/defaults.-g.ApplePressAndHoldEnabled"
+if "$ROOT_DIR/doctor.sh" > "$TEST_DIR/doctor.log"; then
+  echo 'doctor must detect an explicit global true even with correct app overrides' >&2
+  exit 1
+fi
+grep -Fq -- '-g ApplePressAndHoldEnabled is 1 (expected unset)' "$TEST_DIR/doctor.log"
+cmp "$HOME/defaults.log" "$TEST_DIR/expected-defaults.log"
+"$ROOT_DIR/install.sh" >/dev/null
+printf 'delete -g ApplePressAndHoldEnabled\n' >> "$TEST_DIR/expected-defaults.log"
+cmp "$HOME/defaults.log" "$TEST_DIR/expected-defaults.log"
+"$ROOT_DIR/doctor.sh" >/dev/null
+
+# Detect a global false and conflicting iTerm override without writing.
 echo 0 > "$HOME/defaults.-g.ApplePressAndHoldEnabled"
 echo 1 > "$HOME/defaults.com.googlecode.iterm2.ApplePressAndHoldEnabled"
 echo 120 > "$HOME/defaults.-g.InitialKeyRepeat"
@@ -112,12 +126,12 @@ if "$ROOT_DIR/doctor.sh" > "$TEST_DIR/doctor.log"; then
   echo 'doctor must detect incorrect macOS key repeat settings' >&2
   exit 1
 fi
-grep -Fq -- '-g ApplePressAndHoldEnabled is 0 (expected true)' "$TEST_DIR/doctor.log"
+grep -Fq -- '-g ApplePressAndHoldEnabled is 0 (expected unset)' "$TEST_DIR/doctor.log"
 grep -Fq 'com.googlecode.iterm2 ApplePressAndHoldEnabled is 1 (expected false)' "$TEST_DIR/doctor.log"
 grep -q 'InitialKeyRepeat' "$TEST_DIR/doctor.log"
-cmp "$HOME/defaults.log" "$TEST_DIR/first-install.log"
+cmp "$HOME/defaults.log" "$TEST_DIR/expected-defaults.log"
 "$ROOT_DIR/install.sh" >/dev/null
-[[ "$(defaults read -g ApplePressAndHoldEnabled)" == 1 ]]
+[[ ! -e "$HOME/defaults.-g.ApplePressAndHoldEnabled" ]]
 [[ "$(defaults read com.googlecode.iterm2 ApplePressAndHoldEnabled)" == 0 ]]
 [[ "$(defaults read com.jetbrains.intellij ApplePressAndHoldEnabled)" == 0 ]]
 [[ "$(defaults read -g InitialKeyRepeat)" == 20 ]]

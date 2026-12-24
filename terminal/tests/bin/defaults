@@ -7,6 +7,11 @@ case "$1" in
     [[ -f "$file" ]] || exit 1
     cat "$file"
     ;;
+  delete)
+    [[ "$2" == -g && "$3" == ApplePressAndHoldEnabled && -f "$file" ]] || exit 1
+    printf '%s\n' "$*" >> "$HOME/defaults.log"
+    rm "$file"
+    ;;
   write)
     printf '%s\n' "$*" >> "$HOME/defaults.log"
     case "$4 $5" in
