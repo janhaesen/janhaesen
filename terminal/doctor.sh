@@ -28,6 +28,20 @@ if [[ "$(uname -s)" == Darwin ]]; then
     printf '[FAIL] Invalid iTerm server profiles\n'
     errors=$((errors + 1))
   fi
+  source "$ROOT_DIR/vim/macos-key-repeat.sh" || exit 1
+  report_key_repeat() {
+    local domain="$1" key="$2" type="$3" expected="$4" current="$5"
+    if [[ "$type" == -int ]]; then
+      expected="$expected or lower"
+    fi
+    printf '[FAIL] macOS key repeat: %s %s is %s (expected %s)\n' "$domain" "$key" "$current" "$expected"
+    errors=$((errors + 1))
+  }
+  previous_errors=$errors
+  for_each_key_repeat_change report_key_repeat
+  if (( errors == previous_errors )); then
+    printf '[OK] macOS key repeat\n'
+  fi
 fi
 
 for tool in vim zsh starship fzf fd eza bat rg zoxide direnv lazygit lazydocker k9s yazi btop pdftoppm; do
@@ -62,7 +76,7 @@ if command -v lazygit >/dev/null 2>&1; then
   fi
 fi
 if (( errors )); then
-  printf '%s configuration check(s) failed. Run ./terminal/install.sh to repair links.\n' "$errors"
+  printf '%s configuration check(s) failed. Run ./terminal/install.sh to restore managed settings.\n' "$errors"
   exit 1
 fi
 printf 'Configuration checks passed. Missing optional tools are warnings.\n'

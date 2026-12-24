@@ -5,6 +5,8 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 work="$(mktemp -d "${TMPDIR:-/tmp}/coaching-test.XXXXXXXX")"
 trap 'rm -rf "$work"' EXIT
 export HOME="$work/test home"
+export PATH="$root/tests/bin:$PATH"
+[[ "$(command -v defaults)" == "$root/tests/bin/defaults" ]]
 export XDG_CONFIG_HOME="$HOME/.config"
 unset CODEX_HOME
 setup="$root/coaching/setup.sh"

@@ -45,9 +45,10 @@ shell_files=(
   "$ROOT_DIR/terminal/coaching/setup.sh"
   "$ROOT_DIR/terminal/tests/install.sh"
   "$ROOT_DIR/terminal/tests/coaching.sh"
+  "$ROOT_DIR/terminal/tests/bin/defaults"
 )
 
-for s in "${shell_files[@]}"; do
+for s in "${shell_files[@]}" "$ROOT_DIR/terminal/vim/macos-key-repeat.sh"; do
   bash -n "$s" || fail "Shell syntax error in: $s"
 done
 pass "Shell script syntax"

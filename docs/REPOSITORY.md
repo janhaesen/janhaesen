@@ -31,7 +31,8 @@ This repository is a personal engineering toolkit with reusable standards, templ
 | [`scripts/check.sh`](../scripts/check.sh) | Full local repository hygiene checks. |
 | [`scripts/bootstrap.sh`](../scripts/bootstrap.sh) | One-step setup: installs hooks and runs local checks. |
 | [`terminal/`](../terminal/) | Portable zsh, Starship and terminal tools configuration, backup-aware installer, doctor and isolated installation tests. |
-| [`terminal/vim/`](../terminal/vim/) | Shared Vim and IdeaVim settings, IntelliJ action mappings, and macOS key-repeat setup. |
+| [`terminal/vim/`](../terminal/vim/) | Shared Vim and IdeaVim settings, IntelliJ action mappings, and [macOS key repeat settings](../terminal/vim/macos-key-repeat.sh) used by the installer and doctor. |
+| [`terminal/tests/bin/defaults`](../terminal/tests/bin/defaults) | Isolated replacement for the macOS preferences command during installer and coaching tests. |
 | [`terminal/config/iterm2/`](../terminal/config/iterm2/) | Native iTerm automatic profiles with one SSH appearance and Git transport exclusions. |
 | [`terminal/coaching/`](../terminal/coaching/) | Portable coaching guide, personal Codex installer and rollback instructions. |
 | [`terminal/tests/coaching.sh`](../terminal/tests/coaching.sh) | Tests personal setup in a temporary home and verifies that project instructions stay unchanged. |

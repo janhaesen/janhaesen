@@ -10,7 +10,11 @@ Clone this repository to its permanent location, then run:
 ./terminal/install.sh --with-brew
 ```
 
-Homebrew must already be installed and on PATH. Omit `--with-brew` to install only the configuration, for example on Linux or on a machine where tools are managed separately. Start a new login shell afterwards. The installer does not install Homebrew or change your login shell. On macOS it adds iTerm server profiles; select **JetBrainsMono Nerd Font** in your terminal application after installation. The font cask is skipped on Linux; install a Nerd Font using your distribution or terminal host instead.
+Homebrew must already be installed and on PATH. Omit `--with-brew` to install only the configuration, for example on Linux or on a machine where tools are managed separately. Start a new login shell afterwards. The installer does not install Homebrew or change your login shell.
+
+On macOS, even a plain `./terminal/install.sh` adds iTerm server profiles and [enables key repeat](vim/README.md#macos-holding-a-key-should-repeat) globally and in IntelliJ. Holding a letter now repeats it instead of opening the accent picker in apps that use the global preference. The installer backs up changed preferences and preserves faster repeat timings. Quit and reopen IntelliJ and your terminal after installation.
+
+Select **JetBrainsMono Nerd Font** in your terminal application after installation. The font cask is skipped on Linux. Install a Nerd Font using your distribution or terminal host instead.
 
 The installer links `.zprofile`, `.zshrc`, `${XDG_CONFIG_HOME:-~/.config}/starship.toml`, `lazygit/config.yml`, `~/.vimrc`, `~/.ideavimrc` and `~/.vim/shared.vim` to this repository. Existing files or links are moved to a uniquely named directory under `~/.terminal-setup-backups/`; the directory is printed when used. Repeating the command leaves already-correct links alone. Keep the clone in place: moving or deleting it breaks the links. To restore, remove the relevant link and move the corresponding backup file back to its original location.
 
@@ -34,11 +38,11 @@ preserves existing personal files and leaves project configuration alone.
 
 ## Diagnose and test
 
-Vim and IntelliJ IdeaVim share editing settings and mappings. See the [Vim setup and review](vim/README.md) for shortcuts, macOS key repeat, local overrides and verification. The installer does not change macOS keyboard preferences or install IdeaVim.
+Vim and IntelliJ IdeaVim share editing settings and mappings. See the [Vim setup and review](vim/README.md) for shortcuts, macOS key repeat, local overrides and verification. Install the IdeaVim plugin separately.
 
-Run `./terminal/doctor.sh` after installation in a new shell. It checks managed links, tool availability, zsh syntax, Starship prompt rendering and the lazygit config directory. Missing tools and a mismatched lazygit directory are warnings; broken managed links and syntax or prompt errors cause a non-zero exit. Starship may fall back to defaults for some invalid configuration values, so rendering alone does not validate every setting. `STARSHIP_CONFIG` or `LG_CONFIG_FILE` overrides can change what your interactive session uses.
+Run `./terminal/doctor.sh` after installation in a new shell. It checks managed links, macOS key repeat, tool availability, zsh syntax, Starship prompt rendering and the lazygit config directory. Missing tools and a mismatched lazygit directory are warnings. Incorrect managed links or keyboard preferences and syntax or prompt errors cause a non-zero exit. Starship may fall back to defaults for some invalid configuration values, so rendering alone does not validate every setting. `STARSHIP_CONFIG` or `LG_CONFIG_FILE` overrides can change what your interactive session uses.
 
-Run `./terminal/tests/install.sh` to test installation, backups, repeated execution, manual restore and doctor failure in an isolated temporary home. It is also included in `./scripts/check.sh`.
+Run `./terminal/tests/install.sh` to test installation, backups, repeated execution, manual restore and doctor failure in an isolated temporary home. Tests use a stand-in for `defaults` so they leave your macOS preferences alone. The tests also run as part of `./scripts/check.sh`.
 
 The shell runs the zsh completion security audit at each startup; zsh may prompt if it finds insecure completion directories. Resolve the reported ownership or permissions before accepting completion files.
 

@@ -4,6 +4,8 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 TEST_DIR="$(mktemp -d "${TMPDIR:-/tmp}/terminal-test.XXXXXXXX")"
 trap 'rm -rf "$TEST_DIR"' EXIT
 export HOME="$TEST_DIR/home"
+export PATH="$ROOT_DIR/tests/bin:$PATH"
+[[ "$(command -v defaults)" == "$ROOT_DIR/tests/bin/defaults" ]]
 export XDG_CONFIG_HOME="$TEST_DIR/custom config"
 mkdir -p "$HOME" "$XDG_CONFIG_HOME/lazygit"
 mkdir -p "$HOME/.vim"
@@ -39,6 +41,8 @@ backup=("$HOME"/.terminal-setup-backups/backup.*)
 if [[ "$(uname -s)" == Darwin ]]; then
   [[ "$(readlink "$iterm_profiles")" == "$ROOT_DIR/config/iterm2/server-profiles.json" ]]
   [[ "$(cat "${backup[0]}/iterm2-servers.json")" == 'old iTerm profiles' ]]
+else
+  [[ ! -e "$HOME/defaults.log" ]]
 fi
 "$ROOT_DIR/install.sh" >/dev/null
 backups_after=("$HOME"/.terminal-setup-backups/backup.*)
@@ -64,4 +68,46 @@ if "$ROOT_DIR/doctor.sh" >/dev/null; then
   echo 'doctor must reject a missing managed link' >&2
   exit 1
 fi
+
+# Exercise the macOS branch on Linux CI too, using a fresh preferences store.
+if [[ "$(uname -s)" != Darwin ]]; then
+  mkdir "$TEST_DIR/bin"
+  printf '#!/bin/sh\necho Darwin\n' > "$TEST_DIR/bin/uname"
+  printf '#!/bin/sh\nexit 0\n' > "$TEST_DIR/bin/plutil"
+  chmod +x "$TEST_DIR/bin/uname" "$TEST_DIR/bin/plutil"
+  export PATH="$TEST_DIR/bin:$PATH"
+fi
+export HOME="$TEST_DIR/mac"
+export XDG_CONFIG_HOME="$HOME/.config"
+mkdir "$HOME"
+echo 1 > "$HOME/defaults.com.jetbrains.intellij.ApplePressAndHoldEnabled"
+echo 5 > "$HOME/defaults.-g.KeyRepeat"
+echo 15 > "$HOME/defaults.-g.InitialKeyRepeat"
+"$ROOT_DIR/install.sh" >/dev/null
+[[ "$(defaults read -g ApplePressAndHoldEnabled)" == 0 ]]
+[[ "$(defaults read com.jetbrains.intellij ApplePressAndHoldEnabled)" == 0 ]]
+[[ "$(defaults read -g KeyRepeat)" == 2 ]]
+[[ "$(defaults read -g InitialKeyRepeat)" == 15 ]]
+backup=("$HOME"/.terminal-setup-backups/backup.*/macos-key-repeat.txt)
+grep -Fxq -- '-g ApplePressAndHoldEnabled unset' "${backup[0]}"
+grep -Fxq 'com.jetbrains.intellij ApplePressAndHoldEnabled 1' "${backup[0]}"
+grep -Fxq -- '-g KeyRepeat 5' "${backup[0]}"
+cp "$HOME/defaults.log" "$TEST_DIR/first-install.log"
+"$ROOT_DIR/install.sh" >/dev/null
+"$ROOT_DIR/doctor.sh" >/dev/null
+cmp "$HOME/defaults.log" "$TEST_DIR/first-install.log"
+
+# Doctor detects drift without modifying preferences. Reinstall repairs it.
+echo 1 > "$HOME/defaults.-g.ApplePressAndHoldEnabled"
+echo 120 > "$HOME/defaults.-g.InitialKeyRepeat"
+if "$ROOT_DIR/doctor.sh" > "$TEST_DIR/doctor.log"; then
+  echo 'doctor must detect incorrect macOS key repeat settings' >&2
+  exit 1
+fi
+grep -q 'ApplePressAndHoldEnabled' "$TEST_DIR/doctor.log"
+grep -q 'InitialKeyRepeat' "$TEST_DIR/doctor.log"
+cmp "$HOME/defaults.log" "$TEST_DIR/first-install.log"
+"$ROOT_DIR/install.sh" >/dev/null
+[[ "$(defaults read -g InitialKeyRepeat)" == 20 ]]
+"$ROOT_DIR/doctor.sh" >/dev/null
 printf 'Terminal installation tests passed.\n'
