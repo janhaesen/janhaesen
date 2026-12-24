@@ -1,13 +1,20 @@
-" Terminal Vim. IdeaVim loads shared.vim directly, not this file.
-set nocompatible
+" Both editors start here. Set Vim's compatibility mode before other options.
+if !has('ide')
+  set nocompatible
+endif
 source ~/.vim/shared.vim
+
+" Only terminal Vim needs filetype plugins, terminal options and on-disk state.
+if has('ide')
+  finish
+endif
+
 filetype plugin indent on
 syntax enable
 
 set hidden
 set confirm
 set backspace=indent,eol,start
-set autoindent
 set expandtab
 set shiftwidth=4
 set softtabstop=4
@@ -17,7 +24,6 @@ set laststatus=2
 set cmdheight=1
 set wildmenu
 set wildmode=longest:full,full
-set mouse=a
 set splitbelow
 set splitright
 set ttimeout

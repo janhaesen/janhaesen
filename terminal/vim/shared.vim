@@ -1,6 +1,8 @@
 " Settings supported by both Vim and IdeaVim.
 let mapleader = " "
 
+set autoindent
+set mouse=a
 set number
 set relativenumber
 set scrolloff=5

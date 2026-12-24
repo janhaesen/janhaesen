@@ -38,6 +38,8 @@ backup=("$HOME"/.terminal-setup-backups/backup.*)
 [[ "$(readlink "$HOME/.vimrc")" == "$ROOT_DIR/vim/vimrc" ]]
 [[ "$(readlink "$HOME/.ideavimrc")" == "$ROOT_DIR/vim/ideavimrc" ]]
 [[ "$(readlink "$HOME/.vim/shared.vim")" == "$ROOT_DIR/vim/shared.vim" ]]
+[[ -f "$HOME/.ideavimrc.local" && ! -s "$HOME/.ideavimrc.local" ]]
+printf 'sethandler <C-E> a:ide\n' > "$HOME/.ideavimrc.local"
 if [[ "$(uname -s)" == Darwin ]]; then
   [[ "$(readlink "$iterm_profiles")" == "$ROOT_DIR/config/iterm2/server-profiles.json" ]]
   [[ "$(cat "${backup[0]}/iterm2-servers.json")" == 'old iTerm profiles' ]]
@@ -45,6 +47,7 @@ else
   [[ ! -e "$HOME/defaults.log" ]]
 fi
 "$ROOT_DIR/install.sh" >/dev/null
+[[ "$(cat "$HOME/.ideavimrc.local")" == 'sethandler <C-E> a:ide' ]]
 backups_after=("$HOME"/.terminal-setup-backups/backup.*)
 [[ ${#backups_after[@]} == 1 ]]
 "$ROOT_DIR/doctor.sh" >/dev/null

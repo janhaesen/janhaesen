@@ -70,6 +70,10 @@ install_link "$ROOT_DIR/config/lazygit/config.yml" "$CONFIG_DIR/lazygit/config.y
 install_link "$ROOT_DIR/vim/shared.vim" "$HOME/.vim/shared.vim" vim-shared.vim
 install_link "$ROOT_DIR/vim/vimrc" "$HOME/.vimrc" vimrc
 install_link "$ROOT_DIR/vim/ideavimrc" "$HOME/.ideavimrc" ideavimrc
+# IdeaVim lacks filereadable(). Give :source an empty file on first install.
+if [[ ! -e "$HOME/.ideavimrc.local" && ! -L "$HOME/.ideavimrc.local" ]]; then
+  : >> "$HOME/.ideavimrc.local"
+fi
 if [[ "$(uname -s)" == Darwin ]]; then
   install_link "$ROOT_DIR/config/iterm2/server-profiles.json" \
     "$HOME/Library/Application Support/iTerm2/DynamicProfiles/janhaesen-servers.json" \

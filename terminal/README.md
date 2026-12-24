@@ -38,7 +38,7 @@ preserves existing personal files and leaves project configuration alone.
 
 ## Diagnose and test
 
-Vim and IntelliJ IdeaVim share editing settings and mappings. See the [Vim setup and review](vim/README.md) for shortcuts, macOS key repeat, local overrides and verification. Install the IdeaVim plugin separately.
+IdeaVim loads `~/.vimrc` first and gives Vim priority when shortcuts conflict with IntelliJ. IntelliJ actions use the Space leader. The installer creates an empty `~/.ideavimrc.local` if missing and preserves existing overrides. Install the IdeaVim plugin separately. See the [Vim setup and review](vim/README.md) for shortcuts, macOS key repeat, local overrides and verification.
 
 Run `./terminal/doctor.sh` after installation in a new shell. It checks managed links, macOS key repeat, tool availability, zsh syntax, Starship prompt rendering and the lazygit config directory. Missing tools and a mismatched lazygit directory are warnings. Incorrect managed links or keyboard preferences and syntax or prompt errors cause a non-zero exit. Starship may fall back to defaults for some invalid configuration values, so rendering alone does not validate every setting. `STARSHIP_CONFIG` or `LG_CONFIG_FILE` overrides can change what your interactive session uses.
 

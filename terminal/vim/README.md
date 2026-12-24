@@ -1,10 +1,12 @@
 # Vim and IntelliJ IdeaVim
 
-Run `./terminal/install.sh` from the repository root. It backs up existing files and links `~/.vimrc`, `~/.ideavimrc` and `~/.vim/shared.vim`. Existing contents of `~/.vim/` are retained. Vim and IdeaVim load the same shared settings; only terminal Vim loads terminal options, indentation defaults and persistent undo. No Vim plugin manager or extra Vim plugins are required.
+Run `./terminal/install.sh` from the repository root. It backs up existing files and links `~/.vimrc`, `~/.ideavimrc` and `~/.vim/shared.vim`. Other files in `~/.vim/` stay in place.
 
-In IntelliJ, install **IdeaVim** under **Settings → Plugins** if needed, and enable **Tools → Vim**. Restart the IDE after first installation. For later config changes, run `:source ~/.ideavimrc`; in terminal Vim, run `:source ~/.vimrc`.
+Vim's [vimrc](vimrc) is the starting point for both editors. The [IdeaVim configuration](ideavimrc) starts with `source ~/.vimrc`. Both editors load the leader, mappings and editing options from [shared.vim](shared.vim). The [`has('ide')` check](https://github.com/JetBrains/ideavim#ide-specific-options) stops IdeaVim before the terminal options, filetype plugins, indentation defaults and swap and undo setup. IntelliJ retains project code style and EditorConfig indentation.
 
-Use `~/.vimrc.local` for terminal-only adjustments and `~/.ideavimrc.local` for IDE-only adjustments. These optional files load last and are not managed by the installer. To customize both editors, edit `shared.vim` here. IntelliJ retains its project code style and EditorConfig indentation; terminal Vim keeps the previous four-space fallback, with filetype plugins and project configuration able to override it.
+In IntelliJ, install **IdeaVim** under **Settings → Plugins** if needed and enable **Tools → Vim**. Restart the IDE after first installation or when upgrading from the old shortcuts. For later edits, open `~/.ideavimrc` in IntelliJ and use the **Reload** button in the editor to clear old mappings and load the changes. In terminal Vim, run `:source ~/.vimrc`.
+
+Edit `shared.vim` to customize both editors. Use `~/.vimrc.local` for terminal-only adjustments and `~/.ideavimrc.local` for IDE-only adjustments. Both local files load last in their respective editors. IdeaVim 2.50 lacks `filereadable()`, so the installer creates an empty `~/.ideavimrc.local` if absent. It leaves existing files and links untouched.
 
 ## Review of the previous configuration
 
@@ -63,11 +65,11 @@ The leader key is **Space**. Press the next keys within 700 ms.
 | `Space f` / `Space b` | Find file / switch file |
 | `Space /` | Find in files |
 | `Space r` / `Space =` | Rename symbol / reformat code |
-| `gd` / `gr` / `gi` | Declaration / usages / implementation |
-| `K` | Quick documentation |
-| `]d` / `[d` | Next / previous error |
+| `Space gd` / `Space gr` / `Space gi` | Declaration / usages / implementation |
+| `Space K` | Quick documentation |
+| `Space ]d` / `Space [d` | Next / previous error |
 
-IdeaVim owns `Ctrl-D/U/F/B` for scrolling, `Ctrl-R` for redo, `Ctrl-O/I` for jump history, `Ctrl-W` for window commands, and `Ctrl-L` for clearing search highlights. In Insert mode these keys retain their Vim meanings except `Ctrl-I` / Tab, which goes to the IDE for completion and indentation. macOS Cmd shortcuts retain their IDE behavior.
+[`sethandler a:vim`](https://github.com/JetBrains/ideavim/wiki/sethandler) gives Vim priority for conflicting editor shortcuts in all modes. For example, `Ctrl-E` scrolls in Normal mode and `gi` returns to the last insertion point. `J` and `p` use Vim's join and put behavior. To give a specific shortcut back to the IDE, add a handler to `~/.ideavimrc.local`, such as `sethandler <Tab> i:ide` for Tab in Insert mode.
 
 ## Verify and restore
 
