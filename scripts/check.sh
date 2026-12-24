@@ -19,7 +19,6 @@ required_files=(
   "$ROOT_DIR/README.md"
   "$ROOT_DIR/docs/REPOSITORY.md"
   "$ROOT_DIR/ENGINEERING_CHANGE_CHECKLIST.md"
-  "$ROOT_DIR/bin/container-env"
   "$ROOT_DIR/.github/CODEOWNERS"
   "$ROOT_DIR/scripts/hooks/commit-msg"
   "$ROOT_DIR/scripts/hooks/pre-commit"
@@ -47,7 +46,6 @@ pass "Package assets present"
 
 # 2) Check shell scripts have valid syntax
 shell_files=(
-  "$ROOT_DIR/bin/container-env"
   "$ROOT_DIR/scripts/check.sh"
   "$ROOT_DIR/scripts/bootstrap.sh"
   "$ROOT_DIR/scripts/install-hooks.sh"
@@ -96,11 +94,11 @@ pass "Package Python validation"
 "$ROOT_DIR/terminal/tests/coaching.sh" || fail "Codex coaching tests failed"
 pass "Terminal setup"
 
-# 4b) Smoke test repo-local launchers
-if ! "$ROOT_DIR/bin/container-env" --help >/dev/null; then
-  fail "Repo-local launcher failed: bin/container-env"
+# 4b) Smoke test the package entry point without installing it.
+if ! PYTHONPATH="$ROOT_DIR/packages/container-env/src" python3 -m container_env --help >/dev/null; then
+  fail "Container environment CLI failed"
 fi
-pass "Repo-local launchers"
+pass "Container environment CLI"
 
 # 5) Ensure no trailing whitespace in markdown files
 while IFS= read -r -d '' md; do

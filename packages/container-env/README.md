@@ -11,9 +11,9 @@ Python-first runtime abstraction for local Docker and Colima workflows.
 
 ## Run locally
 
+Run these commands from the `packages/container-env` directory.
+
 ```bash
-./bin/container-env doctor
-./bin/container-env build --image demo-app --context .
 PYTHONPATH=src python3 -m unittest discover -s tests -t .
 PYTHONPATH=src python3 -m container_env doctor
 PYTHONPATH=src python3 -m container_env build --image demo-app --context .
@@ -24,7 +24,7 @@ PYTHONPATH=src python3 -m container_env build --image demo-app --context .
 The first slice provides:
 
 - a programmatic Python facade
-- a thin CLI wrapper via `./bin/container-env`, `python3 -m container_env`, or the installed `container-env` script
+- a CLI available through `python3 -m container_env` or the installed `container-env` script
 - Docker and Colima adapters
 - local registry automation for insecure local development
 - Compose/Kubernetes-oriented deployment references

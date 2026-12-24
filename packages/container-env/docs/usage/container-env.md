@@ -2,18 +2,15 @@
 
 ## CLI examples
 
-```bash
-./bin/container-env doctor
-./bin/container-env build --image demo-app --context .
-./bin/container-env build --image demo-app --platform linux/amd64 --platform linux/arm64
+Run the module directly from the repository root.
 
-# direct module invocation also works
+```bash
 PYTHONPATH=packages/container-env/src python3 -m container_env doctor
 PYTHONPATH=packages/container-env/src python3 -m container_env build --image demo-app --context .
 PYTHONPATH=packages/container-env/src python3 -m container_env build --image demo-app --platform linux/amd64 --platform linux/arm64
 ```
 
-Installed package usage:
+If you installed the package, use the `container-env` command.
 
 ```bash
 container-env doctor
