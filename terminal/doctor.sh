@@ -40,7 +40,7 @@ if [[ "$(uname -s)" == Darwin ]]; then
   previous_errors=$errors
   for_each_key_repeat_change report_key_repeat
   if (( errors == previous_errors )); then
-    printf '[OK] macOS key repeat\n'
+    printf '[OK] macOS press-and-hold preferences and repeat timing\n'
   fi
 fi
 

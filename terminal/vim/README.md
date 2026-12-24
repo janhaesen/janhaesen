@@ -19,25 +19,27 @@ Edit `shared.vim` to customize both editors. Use `~/.vimrc.local` for terminal-o
 
 ## macOS: holding a key should repeat
 
-On macOS, `./terminal/install.sh` disables the press-and-hold accent picker in iTerm2 and IntelliJ so held keys repeat in Vim and IdeaVim. This applies throughout both apps. The installer enables the accent picker globally and leaves other apps' overrides and IdeaVim's own configuration files alone.
+On macOS, `./terminal/install.sh` disables the press-and-hold accent picker throughout iTerm2 and IntelliJ so held keys repeat in Vim and IdeaVim. It leaves the global press-and-hold key unset. Other apps keep their own overrides or use the macOS default, which allows the accent picker.
 
 | Preference | Scope | Installed value |
 | --- | --- | --- |
-| `ApplePressAndHoldEnabled` | Global | `true` |
+| `ApplePressAndHoldEnabled` | Global | Unset |
 | `ApplePressAndHoldEnabled` | iTerm2 (`com.googlecode.iterm2`) and IntelliJ (`com.jetbrains.intellij`) | `false` |
 | `KeyRepeat` | Global | `2`, or your existing faster value |
 | `InitialKeyRepeat` | Global | `20`, or your existing shorter delay |
 
-Rerunning the installer restores the accent picker if an earlier installation disabled it globally. Repeat timings still apply system-wide. For example, the installer keeps an initial delay of `15` and reduces a delay of `120` to `20`. Quit and reopen affected apps after a change. If macOS keeps the old timing, log out and back in.
+Earlier installers wrote a global `true` or `false`. A [JetBrains support discussion](https://intellij-support.jetbrains.com/hc/en-us/community/posts/360002771679-IdeaVim-OS-X-Key-Repeat-not-working) reports that an explicit global value can interfere with per-app overrides. Rerunning the installer backs up and removes that key. Leave IdeaVim's macOS key repeat checkbox alone because it changes the global setting. Repeat timings still apply system-wide. For example, the installer keeps an initial delay of `15` and reduces a delay of `120` to `20`.
+
+**Fully quit IntelliJ and iTerm2 with Cmd-Q and reopen them.** Reloading `~/.ideavimrc` alone only refreshes Vim settings. In the middle of a multiline file, press Esc and tap `j` once. It should move down one line. If a single tap inserts text, check **Tools → Vim** and editor focus. If a tap works but holding the key stops moving or opens the accent picker, run `./terminal/doctor.sh` to check the stored preferences. A successful check cannot verify physical key repeat.
 
 ### Restore keyboard preferences
 
 Before changing a preference, the installer records its domain, key and previous value in `macos-key-repeat.txt` in the printed backup directory under `~/.terminal-setup-backups/`. Only changed preferences appear in the file. Reinstalling with the same values leaves the original backup intact.
 
-Restore each entry using its recorded domain and key. For an `unset` entry, use `defaults delete`. For a previous boolean of `1` or `0`, use `-bool true` or `-bool false`. Restore timings with `-int`. For example, if the global preference was unset, IntelliJ had `1` and the old repeat speed was `5`, run
+Restore each entry using its recorded domain and key. For an `unset` entry, use `defaults delete`. For a previous boolean of `1` or `0`, use `-bool true` or `-bool false`. Restore timings with `-int`. For example, if iTerm2 had no override, IntelliJ had `1` and the old repeat speed was `5`, run
 
 ```bash
-defaults delete -g ApplePressAndHoldEnabled
+defaults delete com.googlecode.iterm2 ApplePressAndHoldEnabled
 defaults write com.jetbrains.intellij ApplePressAndHoldEnabled -bool true
 defaults write -g KeyRepeat -int 5
 ```

@@ -12,7 +12,7 @@ Clone this repository to its permanent location, then run:
 
 Homebrew must already be installed and on PATH. Omit `--with-brew` to install only the configuration, for example on Linux or on a machine where tools are managed separately. Start a new login shell afterwards. The installer does not install Homebrew or change your login shell.
 
-On macOS, `./terminal/install.sh` adds iTerm server profiles and [enables key repeat for Vim](vim/README.md#macos-holding-a-key-should-repeat) in iTerm2 and IntelliJ. Other apps use the macOS accent picker unless they have their own override. The installer backs up changed preferences and preserves faster repeat timings. Quit and reopen affected apps after installation.
+On macOS, `./terminal/install.sh` adds iTerm server profiles and [enables key repeat for Vim](vim/README.md#macos-holding-a-key-should-repeat) in iTerm2 and IntelliJ. It removes the global press-and-hold override so other apps use the macOS default or their own settings. The installer backs up changed preferences and preserves faster repeat timings. Fully quit and reopen affected apps after installation.
 
 Select **JetBrainsMono Nerd Font** in your terminal application after installation. The font cask is skipped on Linux. Install a Nerd Font using your distribution or terminal host instead.
 
