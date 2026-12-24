@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Simulate macOS preferences without contacting the user's preference service.
+set -euo pipefail
+file="$HOME/defaults.$2.$3"
+case "$1" in
+  read)
+    [[ -f "$file" ]] || exit 1
+    cat "$file"
+    ;;
+  write)
+    printf '%s\n' "$*" >> "$HOME/defaults.log"
+    case "$4 $5" in
+      '-bool false') echo 0 > "$file" ;;
+      '-int '*) printf '%s\n' "$5" > "$file" ;;
+      *) exit 1 ;;
+    esac
+    ;;
+  *) exit 1 ;;
+esac

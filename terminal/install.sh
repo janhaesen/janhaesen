@@ -28,6 +28,14 @@ fi
 
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 BACKUP_DIR=''
+ensure_backup_dir() {
+  if [[ -z "$BACKUP_DIR" ]]; then
+    mkdir -p "$HOME/.terminal-setup-backups"
+    BACKUP_DIR="$(mktemp -d "$HOME/.terminal-setup-backups/backup.XXXXXXXX")"
+    printf 'Backups: %s\n' "$BACKUP_DIR"
+  fi
+}
+
 install_link() {
   local source="$1" destination="$2" current
   mkdir -p "$(dirname "$destination")"
@@ -39,16 +47,20 @@ install_link() {
     fi
   fi
   if [[ -e "$destination" || -L "$destination" ]]; then
-    if [[ -z "$BACKUP_DIR" ]]; then
-      mkdir -p "$HOME/.terminal-setup-backups"
-      BACKUP_DIR="$(mktemp -d "$HOME/.terminal-setup-backups/backup.XXXXXXXX")"
-      printf 'Backups: %s\n' "$BACKUP_DIR"
-    fi
+    ensure_backup_dir
     local backup_name="$3"
     mv "$destination" "$BACKUP_DIR/$backup_name"
   fi
   ln -s "$source" "$destination"
   printf 'Linked: %s\n' "$destination"
+}
+
+install_key_repeat() {
+  local domain="$1" key="$2" type="$3" target="$4" current="$5"
+  ensure_backup_dir
+  printf '%s %s %s\n' "$domain" "$key" "$current" >> "$BACKUP_DIR/macos-key-repeat.txt"
+  defaults write "$domain" "$key" "$type" "$target"
+  printf 'Configured: %s %s = %s\n' "$domain" "$key" "$target"
 }
 
 install_link "$ROOT_DIR/zprofile" "$HOME/.zprofile" zprofile
@@ -62,5 +74,10 @@ if [[ "$(uname -s)" == Darwin ]]; then
   install_link "$ROOT_DIR/config/iterm2/server-profiles.json" \
     "$HOME/Library/Application Support/iTerm2/DynamicProfiles/janhaesen-servers.json" \
     iterm2-servers.json
+  source "$ROOT_DIR/vim/macos-key-repeat.sh"
+  for_each_key_repeat_change install_key_repeat
+  if [[ -n "$BACKUP_DIR" && -f "$BACKUP_DIR/macos-key-repeat.txt" ]]; then
+    printf 'Restart IntelliJ and terminal apps to pick up macOS key repeat settings.\n'
+  fi
 fi
 printf 'Done. Start a new login shell to load the configuration.\n'

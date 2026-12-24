@@ -18,6 +18,9 @@ brew "yazi"
 brew "poppler"
 brew "btop"
 
+# Markdown viewer with support for LaTeX formulas.
+cargo "markless"
+
 # Homebrew font casks are supported on macOS.
 if OS.mac?
   cask "font-jetbrains-mono-nerd-font"
