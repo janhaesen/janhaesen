@@ -44,7 +44,7 @@ if [[ "$(uname -s)" == Darwin ]]; then
   fi
 fi
 
-for tool in vim zsh starship fzf fd eza bat rg zoxide direnv lazygit lazydocker k9s yazi btop pdftoppm; do
+for tool in vim zsh starship fzf fd eza bat rg zoxide direnv lazygit lazydocker k9s yazi btop pdftoppm markless; do
   if command -v "$tool" >/dev/null 2>&1; then
     printf '[OK] %s: %s\n' "$tool" "$(command -v "$tool")"
   else

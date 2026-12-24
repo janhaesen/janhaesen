@@ -17,6 +17,13 @@ YAZI - browse files
   Select a PDF to see its preview; this requires Poppler and a terminal
   that supports image previews.
 
+MARKLESS - read Markdown and formulas
+  markless README.md    Open a Markdown file.
+  j / k                 Scroll down or up.
+  /                     Search the document.
+  q                     Quit Markless.
+  Use an image-capable terminal such as iTerm2 for typeset equations.
+
 GIT AND LAZYGIT
   git status            Show changed files.
   git diff              Show unstaged changes.

@@ -1,6 +1,6 @@
 # Terminal setup
 
-A portable zsh and Starship setup based on the existing laptop configuration. The optional Homebrew bundle adds fzf, fd, eza, bat, ripgrep, zoxide, direnv, lazygit, lazydocker, k9s, yazi, btop, Poppler (including pdftoppm) and zsh plugins. On macOS it also installs JetBrains Mono Nerd Font. The shell still works when these tools are absent. fnm, pyenv and SDKMAN are detected if installed separately.
+A portable zsh and Starship setup based on the existing laptop configuration. The optional Homebrew bundle adds fzf, fd, eza, bat, ripgrep, zoxide, direnv, lazygit, lazydocker, k9s, yazi, btop, Markless, Poppler (including pdftoppm) and zsh plugins. On macOS it also installs JetBrains Mono Nerd Font. The shell still works when these tools are absent. fnm, pyenv and SDKMAN are detected if installed separately.
 
 ## Install
 
@@ -49,6 +49,10 @@ The shell runs the zsh completion security audit at each startup; zsh may prompt
 ## Tool guide
 
 Run `terminal-help` in a new interactive zsh session for a short guide to the available commands and shortcuts. You can also read [GUIDE.txt](./GUIDE.txt) directly. Press `q` to exit the pager.
+
+Use `markless README.md` to read Markdown in the terminal. [Markless](https://github.com/jvanderberg/markless) displays inline math as Unicode and renders `$$...$$` equations as images in terminals such as iTerm2. Press `q` to quit.
+
+The [Homebrew bundle](Brewfile) installs Markless via Cargo. The first build can take several minutes. The managed login shell adds `~/.cargo/bin` to `PATH` when that directory exists.
 
 Yazi uses Poppler for PDF previews. The terminal must also support an image preview protocol; support depends on your terminal and environment. See [Yazi image preview documentation](https://yazi-rs.github.io/docs/image-preview/) if previews do not appear.
 
