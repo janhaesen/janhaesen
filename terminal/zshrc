@@ -268,8 +268,14 @@ fi
 # Useful functions
 # ------------------------------------------------------------
 
+# Resolve the installed zshrc symlink once, independently of the current project.
+TERMINAL_SETUP_DIR="${${(%):-%x}:A:h}"
+coding-coach() {
+  "$TERMINAL_SETUP_DIR/coaching/setup.sh" "$@"
+}
+
 # Open the portable terminal tool guide.
-TERMINAL_GUIDE="${${(%):-%x}:A:h}/GUIDE.txt"
+TERMINAL_GUIDE="$TERMINAL_SETUP_DIR/GUIDE.txt"
 terminal-help() {
   if [[ -r "$TERMINAL_GUIDE" ]]; then
     if [[ -t 1 ]] && (( $+commands[less] )); then

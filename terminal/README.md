@@ -16,6 +16,20 @@ The installer links `.zprofile`, `.zshrc`, `${XDG_CONFIG_HOME:-~/.config}/starsh
 
 Use `~/.zprofile.local` for machine-specific login environment and `~/.zshrc.local` for interactive settings. These files are sourced if present and are not managed by the installer. Keep credentials and machine-specific settings there, not in this repository. Set `XDG_CONFIG_HOME` before running the installer if you use a non-default config directory; the same value must be available in your shell environment.
 
+## Coding coach
+
+For a new machine, run `./terminal/install.sh --with-codex`. You can combine
+this with `--with-brew`. Plain installation leaves AI settings alone.
+
+On an existing machine, run `./terminal/coaching/setup.sh install` to install
+only the Codex preferences. From a new interactive zsh session, run
+`coding-coach status` in any project to check the installation. Run
+`coding-coach` to print the portable prompt for any AI chat.
+
+The [coaching guide](coaching/README.md) explains how to ask for a hint,
+request a review, complete a task or remove the profile. The installer
+preserves existing personal files and leaves project configuration alone.
+
 ## Diagnose and test
 
 Run `./terminal/doctor.sh` after installation in a new shell. It checks managed links, tool availability, zsh syntax, Starship prompt rendering and the lazygit config directory. Missing tools and a mismatched lazygit directory are warnings; broken managed links and syntax or prompt errors cause a non-zero exit. Starship may fall back to defaults for some invalid configuration values, so rendering alone does not validate every setting. `STARSHIP_CONFIG` or `LG_CONFIG_FILE` overrides can change what your interactive session uses.

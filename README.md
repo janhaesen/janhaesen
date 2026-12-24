@@ -21,6 +21,7 @@ Engineer focused on practical, high-signal workflows and reusable standards.
 ## Terminal Setup
 
 - [`terminal/`](./terminal/) — portable zsh, Starship and minimal terminal tools, with an optional Homebrew bundle.
+- [Coding coach](./terminal/coaching/) — personal coaching preferences for work across projects. Run `./terminal/coaching/setup.sh install` for Codex or copy the [plain text](./terminal/coaching/COACH.md) into another AI chat.
 
 ## Repo-local Commands
 

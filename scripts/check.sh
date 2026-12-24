@@ -56,7 +56,9 @@ shell_files=(
   "$ROOT_DIR/scripts/hooks/pre-commit"
   "$ROOT_DIR/terminal/install.sh"
   "$ROOT_DIR/terminal/doctor.sh"
+  "$ROOT_DIR/terminal/coaching/setup.sh"
   "$ROOT_DIR/terminal/tests/install.sh"
+  "$ROOT_DIR/terminal/tests/coaching.sh"
 )
 
 for s in "${shell_files[@]}"; do
@@ -91,6 +93,7 @@ pass "Package Python validation"
 
 # Test terminal setup in an isolated temporary home directory.
 "$ROOT_DIR/terminal/tests/install.sh" || fail "Terminal setup tests failed"
+"$ROOT_DIR/terminal/tests/coaching.sh" || fail "Codex coaching tests failed"
 pass "Terminal setup"
 
 # 4b) Smoke test repo-local launchers

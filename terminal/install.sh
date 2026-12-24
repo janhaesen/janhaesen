@@ -3,15 +3,19 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 INSTALL_PACKAGES=false
-case "${1:-}" in
-  '') ;;
-  --with-brew) INSTALL_PACKAGES=true ;;
-  -h|--help) printf 'Usage: %s [--with-brew]\n' "$0"; exit 0 ;;
-  *) printf 'Unknown argument: %s\n' "$1" >&2; exit 2 ;;
-esac
-if (( $# > 1 )); then
-  echo 'Only one option is supported.' >&2
-  exit 2
+INSTALL_CODEX=false
+for option in "$@"; do
+  case "$option" in
+    --with-brew) INSTALL_PACKAGES=true ;;
+    --with-codex) INSTALL_CODEX=true ;;
+    -h|--help) printf 'Usage: %s [--with-brew] [--with-codex]\n' "$0"; exit 0 ;;
+    *) printf 'Unknown argument: %s\n' "$option" >&2; exit 2 ;;
+  esac
+done
+
+# Resolve coaching conflicts before changing any terminal links.
+if "$INSTALL_CODEX"; then
+  "$ROOT_DIR/coaching/setup.sh" install
 fi
 
 if "$INSTALL_PACKAGES"; then
