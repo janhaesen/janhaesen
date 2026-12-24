@@ -1,10 +1,12 @@
 # Vim and IntelliJ IdeaVim
 
-Run `./terminal/install.sh` from the repository root. It backs up existing files and links `~/.vimrc`, `~/.ideavimrc` and `~/.vim/shared.vim`. Existing contents of `~/.vim/` are retained. Vim and IdeaVim load the same shared settings; only terminal Vim loads terminal options, indentation defaults and persistent undo. No Vim plugin manager or extra Vim plugins are required.
+Run `./terminal/install.sh` from the repository root. It backs up existing files and links `~/.vimrc`, `~/.ideavimrc` and `~/.vim/shared.vim`. Other files in `~/.vim/` stay in place.
 
-In IntelliJ, install **IdeaVim** under **Settings → Plugins** if needed, and enable **Tools → Vim**. Restart the IDE after first installation. For later config changes, run `:source ~/.ideavimrc`; in terminal Vim, run `:source ~/.vimrc`.
+Vim's [vimrc](vimrc) is the starting point for both editors. The [IdeaVim configuration](ideavimrc) starts with `source ~/.vimrc`. Both editors load the leader, mappings and editing options from [shared.vim](shared.vim). The [`has('ide')` check](https://github.com/JetBrains/ideavim#ide-specific-options) stops IdeaVim before the terminal options, filetype plugins, indentation defaults and swap and undo setup. IntelliJ retains project code style and EditorConfig indentation.
 
-Use `~/.vimrc.local` for terminal-only adjustments and `~/.ideavimrc.local` for IDE-only adjustments. These optional files load last and are not managed by the installer. To customize both editors, edit `shared.vim` here. IntelliJ retains its project code style and EditorConfig indentation; terminal Vim keeps the previous four-space fallback, with filetype plugins and project configuration able to override it.
+In IntelliJ, install **IdeaVim** under **Settings → Plugins** if needed and enable **Tools → Vim**. Restart the IDE after first installation or when upgrading from the old shortcuts. For later edits, open `~/.ideavimrc` in IntelliJ and use the **Reload** button in the editor to clear old mappings and load the changes. In terminal Vim, run `:source ~/.vimrc`.
+
+Edit `shared.vim` to customize both editors. Use `~/.vimrc.local` for terminal-only adjustments and `~/.ideavimrc.local` for IDE-only adjustments. Both local files load last in their respective editors. IdeaVim 2.50 lacks `filereadable()`, so the installer creates an empty `~/.ideavimrc.local` if absent. It leaves existing files and links untouched.
 
 ## Review of the previous configuration
 
@@ -17,15 +19,16 @@ Use `~/.vimrc.local` for terminal-only adjustments and `~/.ideavimrc.local` for 
 
 ## macOS: holding a key should repeat
 
-On macOS, `./terminal/install.sh` enables key repeat automatically. Holding a letter repeats it instead of opening the accent picker in IntelliJ and other apps that use the global setting. Existing overrides in other apps stay in place. The installer leaves IdeaVim's own configuration files alone.
+On macOS, `./terminal/install.sh` disables the press-and-hold accent picker in iTerm2 and IntelliJ so held keys repeat in Vim and IdeaVim. This applies throughout both apps. The installer enables the accent picker globally and leaves other apps' overrides and IdeaVim's own configuration files alone.
 
 | Preference | Scope | Installed value |
 | --- | --- | --- |
-| `ApplePressAndHoldEnabled` | Global and `com.jetbrains.intellij` | `false` |
+| `ApplePressAndHoldEnabled` | Global | `true` |
+| `ApplePressAndHoldEnabled` | iTerm2 (`com.googlecode.iterm2`) and IntelliJ (`com.jetbrains.intellij`) | `false` |
 | `KeyRepeat` | Global | `2`, or your existing faster value |
 | `InitialKeyRepeat` | Global | `20`, or your existing shorter delay |
 
-For example, the installer keeps an initial delay of `15` and reduces a delay of `120` to `20`. Quit and reopen IntelliJ and terminal applications after a change. If macOS keeps the old timing, log out and back in.
+Rerunning the installer restores the accent picker if an earlier installation disabled it globally. Repeat timings still apply system-wide. For example, the installer keeps an initial delay of `15` and reduces a delay of `120` to `20`. Quit and reopen affected apps after a change. If macOS keeps the old timing, log out and back in.
 
 ### Restore keyboard preferences
 
@@ -62,14 +65,14 @@ The leader key is **Space**. Press the next keys within 700 ms.
 | `Space f` / `Space b` | Find file / switch file |
 | `Space /` | Find in files |
 | `Space r` / `Space =` | Rename symbol / reformat code |
-| `gd` / `gr` / `gi` | Declaration / usages / implementation |
-| `K` | Quick documentation |
-| `]d` / `[d` | Next / previous error |
+| `Space gd` / `Space gr` / `Space gi` | Declaration / usages / implementation |
+| `Space K` | Quick documentation |
+| `Space ]d` / `Space [d` | Next / previous error |
 
-IdeaVim owns `Ctrl-D/U/F/B` for scrolling, `Ctrl-R` for redo, `Ctrl-O/I` for jump history, `Ctrl-W` for window commands, and `Ctrl-L` for clearing search highlights. In Insert mode these keys retain their Vim meanings except `Ctrl-I` / Tab, which goes to the IDE for completion and indentation. macOS Cmd shortcuts retain their IDE behavior.
+[`sethandler a:vim`](https://github.com/JetBrains/ideavim/wiki/sethandler) gives Vim priority for conflicting editor shortcuts in all modes. For example, `Ctrl-E` scrolls in Normal mode and `gi` returns to the last insertion point. `J` and `p` use Vim's join and put behavior. To give a specific shortcut back to the IDE, add a handler to `~/.ideavimrc.local`, such as `sethandler <Tab> i:ide` for Tab in Insert mode.
 
 ## Verify and restore
 
-Run `./terminal/doctor.sh` and `./terminal/tests/install.sh`. In each editor, search with `/`, test `Y`, `Space Space`, and `Space w`, then hold `j` or `k` in Normal mode in a scratch file after restarting the app. A successful configuration reload does not by itself verify physical key repeat.
+Run `./terminal/doctor.sh` and `./terminal/tests/install.sh`. After restarting the apps, hold `j` or `k` in Normal mode in a multiline scratch file in iTerm2 Vim and IntelliJ IdeaVim. The cursor should keep moving. In an app that uses the global preference, such as TextEdit, hold `e` to check that the accent picker appears. In each editor, also test `/`, `Y`, `Space Space` and `Space w`.
 
 To restore the previous Vim setup, remove the managed `~/.vimrc`, `~/.ideavimrc`, and `~/.vim/shared.vim` links and move any corresponding `vimrc`, `ideavimrc`, and `vim-shared.vim` backups back from the installer backup directory. If no previous file existed, remove its managed link. Do not remove the whole `~/.vim/` directory. The macOS keyboard preferences are restored separately.

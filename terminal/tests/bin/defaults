@@ -10,6 +10,7 @@ case "$1" in
   write)
     printf '%s\n' "$*" >> "$HOME/defaults.log"
     case "$4 $5" in
+      '-bool true') echo 1 > "$file" ;;
       '-bool false') echo 0 > "$file" ;;
       '-int '*) printf '%s\n' "$5" > "$file" ;;
       *) exit 1 ;;

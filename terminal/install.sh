@@ -70,6 +70,10 @@ install_link "$ROOT_DIR/config/lazygit/config.yml" "$CONFIG_DIR/lazygit/config.y
 install_link "$ROOT_DIR/vim/shared.vim" "$HOME/.vim/shared.vim" vim-shared.vim
 install_link "$ROOT_DIR/vim/vimrc" "$HOME/.vimrc" vimrc
 install_link "$ROOT_DIR/vim/ideavimrc" "$HOME/.ideavimrc" ideavimrc
+# IdeaVim lacks filereadable(). Give :source an empty file on first install.
+if [[ ! -e "$HOME/.ideavimrc.local" && ! -L "$HOME/.ideavimrc.local" ]]; then
+  : >> "$HOME/.ideavimrc.local"
+fi
 if [[ "$(uname -s)" == Darwin ]]; then
   install_link "$ROOT_DIR/config/iterm2/server-profiles.json" \
     "$HOME/Library/Application Support/iTerm2/DynamicProfiles/janhaesen-servers.json" \
@@ -77,7 +81,7 @@ if [[ "$(uname -s)" == Darwin ]]; then
   source "$ROOT_DIR/vim/macos-key-repeat.sh"
   for_each_key_repeat_change install_key_repeat
   if [[ -n "$BACKUP_DIR" && -f "$BACKUP_DIR/macos-key-repeat.txt" ]]; then
-    printf 'Restart IntelliJ and terminal apps to pick up macOS key repeat settings.\n'
+    printf 'Quit and reopen iTerm2, IntelliJ and any other affected apps to load the new keyboard settings.\n'
   fi
 fi
 printf 'Done. Start a new login shell to load the configuration.\n'

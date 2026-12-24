@@ -38,6 +38,8 @@ backup=("$HOME"/.terminal-setup-backups/backup.*)
 [[ "$(readlink "$HOME/.vimrc")" == "$ROOT_DIR/vim/vimrc" ]]
 [[ "$(readlink "$HOME/.ideavimrc")" == "$ROOT_DIR/vim/ideavimrc" ]]
 [[ "$(readlink "$HOME/.vim/shared.vim")" == "$ROOT_DIR/vim/shared.vim" ]]
+[[ -f "$HOME/.ideavimrc.local" && ! -s "$HOME/.ideavimrc.local" ]]
+printf 'sethandler <C-E> a:ide\n' > "$HOME/.ideavimrc.local"
 if [[ "$(uname -s)" == Darwin ]]; then
   [[ "$(readlink "$iterm_profiles")" == "$ROOT_DIR/config/iterm2/server-profiles.json" ]]
   [[ "$(cat "${backup[0]}/iterm2-servers.json")" == 'old iTerm profiles' ]]
@@ -45,6 +47,7 @@ else
   [[ ! -e "$HOME/defaults.log" ]]
 fi
 "$ROOT_DIR/install.sh" >/dev/null
+[[ "$(cat "$HOME/.ideavimrc.local")" == 'sethandler <C-E> a:ide' ]]
 backups_after=("$HOME"/.terminal-setup-backups/backup.*)
 [[ ${#backups_after[@]} == 1 ]]
 "$ROOT_DIR/doctor.sh" >/dev/null
@@ -81,15 +84,19 @@ export HOME="$TEST_DIR/mac"
 export XDG_CONFIG_HOME="$HOME/.config"
 mkdir "$HOME"
 echo 1 > "$HOME/defaults.com.jetbrains.intellij.ApplePressAndHoldEnabled"
+echo 0 > "$HOME/defaults.com.example.editor.ApplePressAndHoldEnabled"
 echo 5 > "$HOME/defaults.-g.KeyRepeat"
 echo 15 > "$HOME/defaults.-g.InitialKeyRepeat"
 "$ROOT_DIR/install.sh" >/dev/null
-[[ "$(defaults read -g ApplePressAndHoldEnabled)" == 0 ]]
+[[ "$(defaults read -g ApplePressAndHoldEnabled)" == 1 ]]
+[[ "$(defaults read com.googlecode.iterm2 ApplePressAndHoldEnabled)" == 0 ]]
 [[ "$(defaults read com.jetbrains.intellij ApplePressAndHoldEnabled)" == 0 ]]
+[[ "$(defaults read com.example.editor ApplePressAndHoldEnabled)" == 0 ]]
 [[ "$(defaults read -g KeyRepeat)" == 2 ]]
 [[ "$(defaults read -g InitialKeyRepeat)" == 15 ]]
 backup=("$HOME"/.terminal-setup-backups/backup.*/macos-key-repeat.txt)
 grep -Fxq -- '-g ApplePressAndHoldEnabled unset' "${backup[0]}"
+grep -Fxq 'com.googlecode.iterm2 ApplePressAndHoldEnabled unset' "${backup[0]}"
 grep -Fxq 'com.jetbrains.intellij ApplePressAndHoldEnabled 1' "${backup[0]}"
 grep -Fxq -- '-g KeyRepeat 5' "${backup[0]}"
 cp "$HOME/defaults.log" "$TEST_DIR/first-install.log"
@@ -97,17 +104,22 @@ cp "$HOME/defaults.log" "$TEST_DIR/first-install.log"
 "$ROOT_DIR/doctor.sh" >/dev/null
 cmp "$HOME/defaults.log" "$TEST_DIR/first-install.log"
 
-# Doctor detects drift without modifying preferences. Reinstall repairs it.
-echo 1 > "$HOME/defaults.-g.ApplePressAndHoldEnabled"
+# Detect the old global setting and a conflicting iTerm override without writing.
+echo 0 > "$HOME/defaults.-g.ApplePressAndHoldEnabled"
+echo 1 > "$HOME/defaults.com.googlecode.iterm2.ApplePressAndHoldEnabled"
 echo 120 > "$HOME/defaults.-g.InitialKeyRepeat"
 if "$ROOT_DIR/doctor.sh" > "$TEST_DIR/doctor.log"; then
   echo 'doctor must detect incorrect macOS key repeat settings' >&2
   exit 1
 fi
-grep -q 'ApplePressAndHoldEnabled' "$TEST_DIR/doctor.log"
+grep -Fq -- '-g ApplePressAndHoldEnabled is 0 (expected true)' "$TEST_DIR/doctor.log"
+grep -Fq 'com.googlecode.iterm2 ApplePressAndHoldEnabled is 1 (expected false)' "$TEST_DIR/doctor.log"
 grep -q 'InitialKeyRepeat' "$TEST_DIR/doctor.log"
 cmp "$HOME/defaults.log" "$TEST_DIR/first-install.log"
 "$ROOT_DIR/install.sh" >/dev/null
+[[ "$(defaults read -g ApplePressAndHoldEnabled)" == 1 ]]
+[[ "$(defaults read com.googlecode.iterm2 ApplePressAndHoldEnabled)" == 0 ]]
+[[ "$(defaults read com.jetbrains.intellij ApplePressAndHoldEnabled)" == 0 ]]
 [[ "$(defaults read -g InitialKeyRepeat)" == 20 ]]
 "$ROOT_DIR/doctor.sh" >/dev/null
 printf 'Terminal installation tests passed.\n'
