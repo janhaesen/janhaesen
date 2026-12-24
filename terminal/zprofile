@@ -42,3 +42,11 @@ export PAGER="less"
 
 # Machine-specific settings (not tracked in the repository).
 [[ -r "$HOME/.zprofile.local" ]] && source "$HOME/.zprofile.local"
+
+# Make SDKMAN's default Java available to login shells, including scripts.
+# Interactive shells load SDKMAN in .zshrc so `sdk use` can select another JDK.
+export SDKMAN_DIR="${SDKMAN_DIR:-$HOME/.sdkman}"
+if [[ -x "$SDKMAN_DIR/candidates/java/current/bin/java" ]]; then
+  export JAVA_HOME="$SDKMAN_DIR/candidates/java/current"
+  export PATH="$JAVA_HOME/bin:$PATH"
+fi

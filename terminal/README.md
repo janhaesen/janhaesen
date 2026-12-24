@@ -1,6 +1,6 @@
 # Terminal setup
 
-A portable zsh and Starship setup based on the existing laptop configuration. The optional Homebrew bundle adds fzf, fd, eza, bat, ripgrep, zoxide, direnv, lazygit, lazydocker, k9s, yazi, btop, Poppler (including pdftoppm) and zsh plugins. On macOS it also installs JetBrains Mono Nerd Font. The shell still works when these tools are absent. fnm and pyenv are detected if installed separately.
+A portable zsh and Starship setup based on the existing laptop configuration. The optional Homebrew bundle adds fzf, fd, eza, bat, ripgrep, zoxide, direnv, lazygit, lazydocker, k9s, yazi, btop, Poppler (including pdftoppm) and zsh plugins. On macOS it also installs JetBrains Mono Nerd Font. The shell still works when these tools are absent. fnm, pyenv and SDKMAN are detected if installed separately.
 
 ## Install
 
@@ -10,11 +10,13 @@ Clone this repository to its permanent location, then run:
 ./terminal/install.sh --with-brew
 ```
 
-Homebrew must already be installed and on PATH. Omit `--with-brew` to install only the configuration, for example on Linux or on a machine where tools are managed separately. Start a new login shell afterwards. The installer does not install Homebrew, change your login shell, or configure your terminal application. On macOS, select **JetBrainsMono Nerd Font** in your terminal application after installation. The font cask is skipped on Linux; install a Nerd Font using your distribution or terminal host instead.
+Homebrew must already be installed and on PATH. Omit `--with-brew` to install only the configuration, for example on Linux or on a machine where tools are managed separately. Start a new login shell afterwards. The installer does not install Homebrew or change your login shell. On macOS it adds iTerm server profiles; select **JetBrainsMono Nerd Font** in your terminal application after installation. The font cask is skipped on Linux; install a Nerd Font using your distribution or terminal host instead.
 
-The installer links `.zprofile`, `.zshrc`, `${XDG_CONFIG_HOME:-~/.config}/starship.toml` and `lazygit/config.yml` to this repository. Existing files or links are moved to a uniquely named directory under `~/.terminal-setup-backups/`; the directory is printed when used. Repeating the command leaves already-correct links alone. Keep the clone in place: moving or deleting it breaks the links. To restore, remove the relevant link and move the corresponding backup file back to its original location.
+The installer links `.zprofile`, `.zshrc`, `${XDG_CONFIG_HOME:-~/.config}/starship.toml`, `lazygit/config.yml`, `~/.vimrc`, `~/.ideavimrc` and `~/.vim/shared.vim` to this repository. Existing files or links are moved to a uniquely named directory under `~/.terminal-setup-backups/`; the directory is printed when used. Repeating the command leaves already-correct links alone. Keep the clone in place: moving or deleting it breaks the links. To restore, remove the relevant link and move the corresponding backup file back to its original location.
 
 Use `~/.zprofile.local` for machine-specific login environment and `~/.zshrc.local` for interactive settings. These files are sourced if present and are not managed by the installer. Keep credentials and machine-specific settings there, not in this repository. Set `XDG_CONFIG_HOME` before running the installer if you use a non-default config directory; the same value must be available in your shell environment.
+
+Login shells set `JAVA_HOME` to `$SDKMAN_DIR/candidates/java/current` and prepend its `bin` directory to `PATH` when that Java installation exists. This also covers non-interactive login shells such as `zsh -lc`. SDKMAN is initialized in interactive shells when its startup script is readable. `SDKMAN_DIR` defaults to `$HOME/.sdkman`; export it in `~/.zprofile.local` to use another installation directory. Initialization provides `sdk` and adds the selected SDKs to `PATH`. `sdk default java <version>` selects Java for future shells; `sdk use java <version>` can still override `JAVA_HOME` and `PATH` for the current interactive shell. See the [SDKMAN usage guide](https://sdkman.io/usage/).
 
 ## Coding coach
 
@@ -32,6 +34,8 @@ preserves existing personal files and leaves project configuration alone.
 
 ## Diagnose and test
 
+Vim and IntelliJ IdeaVim share editing settings and mappings. See the [Vim setup and review](vim/README.md) for shortcuts, macOS key repeat, local overrides and verification. The installer does not change macOS keyboard preferences or install IdeaVim.
+
 Run `./terminal/doctor.sh` after installation in a new shell. It checks managed links, tool availability, zsh syntax, Starship prompt rendering and the lazygit config directory. Missing tools and a mismatched lazygit directory are warnings; broken managed links and syntax or prompt errors cause a non-zero exit. Starship may fall back to defaults for some invalid configuration values, so rendering alone does not validate every setting. `STARSHIP_CONFIG` or `LG_CONFIG_FILE` overrides can change what your interactive session uses.
 
 Run `./terminal/tests/install.sh` to test installation, backups, repeated execution, manual restore and doctor failure in an isolated temporary home. It is also included in `./scripts/check.sh`.
@@ -45,6 +49,8 @@ Run `terminal-help` in a new interactive zsh session for a short guide to the av
 Yazi uses Poppler for PDF previews. The terminal must also support an image preview protocol; support depends on your terminal and environment. See [Yazi image preview documentation](https://yazi-rs.github.io/docs/image-preview/) if previews do not appear.
 
 ## Prompt and interfaces
+
+On macOS, iTerm uses [automatic server profiles](config/iterm2/README.md): the same blue background for all SSH destinations and your original appearance when you return to the local shell. Git commands and standard Git-over-SSH transports use your default appearance. The installer adds one Dynamic Profiles file, preserving your existing Default profile. The zsh configuration loads iTerm's installed or bundled shell integration when available; other terminals skip it. iTerm 3.6 or newer is required for matching SSH command lines without installing shell integration on servers.
 
 Starship shows the directory, Git state, detected Go, Node and Python versions, package and Docker context, Kubernetes and AWS context, slow commands and the last command status. The prompt and lazygit use Nerd Font glyphs; select a Nerd Font in your terminal for correct rendering. Kubernetes context is enabled, so check it before running cluster commands. The Vue indicator checks `package.json` for a Vue dependency.
 

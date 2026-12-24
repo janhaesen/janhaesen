@@ -27,8 +27,7 @@ Run:
 ```bash
 ./scripts/bootstrap.sh
 ./scripts/check.sh
-PYTHONPATH=packages/container-env/src python3 -m container_env doctor
-PYTHONPATH=packages/container-env/src python3 -m unittest discover -s packages/container-env/tests -t packages/container-env
+./terminal/doctor.sh
 ```
 
 Use `./scripts/bootstrap.sh` once per clone to install hooks and validate setup.
@@ -37,7 +36,7 @@ Use `./scripts/bootstrap.sh` once per clone to install hooks and validate setup.
 
 Operational repository documentation lives in `docs/REPOSITORY.md`.
 
-Package-specific documentation should live next to the package under `packages/<name>/docs/`.
+Terminal configuration documentation lives under `terminal/`.
 
 ## Pull requests
 
