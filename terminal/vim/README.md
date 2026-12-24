@@ -17,15 +17,16 @@ Use `~/.vimrc.local` for terminal-only adjustments and `~/.ideavimrc.local` for 
 
 ## macOS: holding a key should repeat
 
-On macOS, `./terminal/install.sh` enables key repeat automatically. Holding a letter repeats it instead of opening the accent picker in IntelliJ and other apps that use the global setting. Existing overrides in other apps stay in place. The installer leaves IdeaVim's own configuration files alone.
+On macOS, `./terminal/install.sh` disables the press-and-hold accent picker in iTerm2 and IntelliJ so held keys repeat in Vim and IdeaVim. This applies throughout both apps. The installer enables the accent picker globally and leaves other apps' overrides and IdeaVim's own configuration files alone.
 
 | Preference | Scope | Installed value |
 | --- | --- | --- |
-| `ApplePressAndHoldEnabled` | Global and `com.jetbrains.intellij` | `false` |
+| `ApplePressAndHoldEnabled` | Global | `true` |
+| `ApplePressAndHoldEnabled` | iTerm2 (`com.googlecode.iterm2`) and IntelliJ (`com.jetbrains.intellij`) | `false` |
 | `KeyRepeat` | Global | `2`, or your existing faster value |
 | `InitialKeyRepeat` | Global | `20`, or your existing shorter delay |
 
-For example, the installer keeps an initial delay of `15` and reduces a delay of `120` to `20`. Quit and reopen IntelliJ and terminal applications after a change. If macOS keeps the old timing, log out and back in.
+Rerunning the installer restores the accent picker if an earlier installation disabled it globally. Repeat timings still apply system-wide. For example, the installer keeps an initial delay of `15` and reduces a delay of `120` to `20`. Quit and reopen affected apps after a change. If macOS keeps the old timing, log out and back in.
 
 ### Restore keyboard preferences
 
@@ -70,6 +71,6 @@ IdeaVim owns `Ctrl-D/U/F/B` for scrolling, `Ctrl-R` for redo, `Ctrl-O/I` for jum
 
 ## Verify and restore
 
-Run `./terminal/doctor.sh` and `./terminal/tests/install.sh`. In each editor, search with `/`, test `Y`, `Space Space`, and `Space w`, then hold `j` or `k` in Normal mode in a scratch file after restarting the app. A successful configuration reload does not by itself verify physical key repeat.
+Run `./terminal/doctor.sh` and `./terminal/tests/install.sh`. After restarting the apps, hold `j` or `k` in Normal mode in a multiline scratch file in iTerm2 Vim and IntelliJ IdeaVim. The cursor should keep moving. In an app that uses the global preference, such as TextEdit, hold `e` to check that the accent picker appears. In each editor, also test `/`, `Y`, `Space Space` and `Space w`.
 
 To restore the previous Vim setup, remove the managed `~/.vimrc`, `~/.ideavimrc`, and `~/.vim/shared.vim` links and move any corresponding `vimrc`, `ideavimrc`, and `vim-shared.vim` backups back from the installer backup directory. If no previous file existed, remove its managed link. Do not remove the whole `~/.vim/` directory. The macOS keyboard preferences are restored separately.

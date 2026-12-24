@@ -77,7 +77,7 @@ if [[ "$(uname -s)" == Darwin ]]; then
   source "$ROOT_DIR/vim/macos-key-repeat.sh"
   for_each_key_repeat_change install_key_repeat
   if [[ -n "$BACKUP_DIR" && -f "$BACKUP_DIR/macos-key-repeat.txt" ]]; then
-    printf 'Restart IntelliJ and terminal apps to pick up macOS key repeat settings.\n'
+    printf 'Quit and reopen iTerm2, IntelliJ and any other affected apps to load the new keyboard settings.\n'
   fi
 fi
 printf 'Done. Start a new login shell to load the configuration.\n'
