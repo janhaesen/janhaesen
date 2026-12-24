@@ -2,6 +2,12 @@ TERMINAL GUIDE
 ==============
 Open this guide with terminal-help. Press q to exit less.
 
+CODING COACH
+  coding-coach          Print the coaching preferences for any AI chat.
+  coding-coach status   Check the Codex personal file without changing it.
+  coding-coach install  Install for Codex across projects. Start a new session.
+  coding-coach remove   Remove only an unchanged coaching snapshot.
+
 YAZI - browse files
   yazi [directory]      Open the file manager.
   Arrow keys or h/j/k/l Navigate files and directories.

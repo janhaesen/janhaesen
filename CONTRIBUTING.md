@@ -27,7 +27,7 @@ Run:
 ```bash
 ./scripts/bootstrap.sh
 ./scripts/check.sh
-./bin/container-env doctor
+PYTHONPATH=packages/container-env/src python3 -m container_env doctor
 PYTHONPATH=packages/container-env/src python3 -m unittest discover -s packages/container-env/tests -t packages/container-env
 ```
 

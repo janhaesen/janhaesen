@@ -31,7 +31,8 @@ This repository is a personal engineering toolkit with reusable standards, templ
 | [`scripts/check.sh`](../scripts/check.sh) | Full local repository hygiene checks. |
 | [`scripts/bootstrap.sh`](../scripts/bootstrap.sh) | One-step setup: installs hooks and runs local checks. |
 | [`terminal/`](../terminal/) | Portable zsh, Starship and terminal tools configuration, backup-aware installer, doctor and isolated installation tests. |
-| [`bin/container-env`](../bin/container-env) | Repo-local launcher for the `container-env` CLI without installing the package. |
+| [`terminal/coaching/`](../terminal/coaching/) | Portable coaching guide, personal Codex installer and rollback instructions. |
+| [`terminal/tests/coaching.sh`](../terminal/tests/coaching.sh) | Tests personal setup in a temporary home and verifies that project instructions stay unchanged. |
 | [`.github/workflows/repo-hygiene.yml`](../.github/workflows/repo-hygiene.yml) | CI safety net that executes `scripts/check.sh` on PRs and pushes to `main`. |
 
 ## Packages
@@ -61,8 +62,8 @@ This command:
 # optional after first clone
 ./scripts/install-hooks.sh
 
-# run the repo-local container-env CLI without installation
-./bin/container-env doctor
+# run the Python package without installing it
+PYTHONPATH=packages/container-env/src python3 -m container_env doctor
 
 # before opening a PR
 ./scripts/check.sh
