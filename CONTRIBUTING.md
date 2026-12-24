@@ -36,7 +36,7 @@ Use `./scripts/bootstrap.sh` once per clone to install hooks and validate setup.
 
 Operational repository documentation lives in `docs/REPOSITORY.md`.
 
-Terminal configuration documentation lives under `terminal/`. Reusable workflow examples live under `docs/` and are copied into target repositories when needed.
+Terminal configuration documentation lives under `terminal/`.
 
 ## Pull requests
 

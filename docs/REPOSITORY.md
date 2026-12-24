@@ -10,7 +10,7 @@ This repository is a personal engineering toolkit with reusable standards, templ
 
 - Root-level files and scripts are for **shared repository governance**.
 - **`terminal/`** contains portable shell and editor configuration, its installer, and installation tests.
-- **`docs/`** contains repository documentation and reusable workflow examples for other repositories.
+- **`docs/`** contains the repository guide.
 
 ## Repository Assets
 
@@ -36,16 +36,6 @@ This repository is a personal engineering toolkit with reusable standards, templ
 | [`terminal/coaching/`](../terminal/coaching/) | Portable coaching guide, personal Codex installer and rollback instructions. |
 | [`terminal/tests/coaching.sh`](../terminal/tests/coaching.sh) | Tests personal setup in a temporary home and verifies that project instructions stay unchanged. |
 | [`.github/workflows/repo-hygiene.yml`](../.github/workflows/repo-hygiene.yml) | CI safety net that executes `scripts/check.sh` on PRs and pushes to `main`. |
-
-## Reusable Workflow Examples
-
-These are reference files, not active workflows in this repository. Copy them into a target repository's `.github/workflows/` directory and adapt its versioning and checks.
-
-| File | Description |
-|---------|-------------|
-| [`docs/release-pr.yml`](./release-pr.yml) | Run checks, create a versioned release branch, and open a release PR. |
-| [`docs/release-tag.yml`](./release-tag.yml) | Tag a merged release PR and create a GitHub Release. |
-| [`docs/release-workflow-pattern.yml`](./release-workflow-pattern.yml) | Combined release PR, merge, tag, and publication reference pattern. |
 
 ## Quick Start
 

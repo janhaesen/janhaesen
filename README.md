@@ -14,12 +14,6 @@ Engineer focused on practical, high-signal workflows and reusable standards.
 - **Backward compatibility by default**
 - **Security is not optional**
 
-## Reusable Workflows
-
-- [`docs/release-pr.yml`](./docs/release-pr.yml) — reference workflow for opening a release PR.
-- [`docs/release-tag.yml`](./docs/release-tag.yml) — reference workflow for tagging a merged release.
-- [`docs/release-workflow-pattern.yml`](./docs/release-workflow-pattern.yml) — combined release workflow pattern.
-
 ## Terminal Setup
 
 - [`terminal/`](./terminal/) — portable zsh, Starship and minimal terminal tools, with an optional Homebrew bundle.
